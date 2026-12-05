@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "warp-sdk"
+version = "0.1.0"
+description = "Cloudflare WARP client for Python, backed by the warpd sidecar"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+keywords = ["warp", "cloudflare", "wireguard", "proxy", "socks5"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+]
+
+[project.urls]
+Repository = "https://github.com/SlasshyOverhere/warp-sdk"
+
+[tool.setuptools]
+packages = ["warp_sdk"]

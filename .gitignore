@@ -10,6 +10,17 @@ identity.json
 # scratch live-run reports
 *.local.txt
 
+# language SDK build output
+sdk/node/node_modules/
+sdk/rust/target/
+sdk/python/__pycache__/
+sdk/python/**/__pycache__/
+sdk/python/.venv/
+.pytest_cache/
+*.pyc
+*.class
+sdk/java/out/
+
 .opencode/
 .DS_Store
 Thumbs.db

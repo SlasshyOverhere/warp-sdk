@@ -27,6 +27,7 @@ type Config struct {
 	EgressReuseWindow int
 	AllowRemote       bool
 	OnSOCKSDial       func(target string, err error, took time.Duration)
+	OnReady           func()
 }
 
 var (
@@ -154,13 +155,15 @@ func NewClient(cfg Config) (*Client, error) {
 	return c, nil
 }
 
-func defaultDataDir() (string, error) {
+func DefaultDataDir() (string, error) {
 	dir, err := os.UserConfigDir()
 	if err != nil {
 		return "", fmt.Errorf("warp: locate config dir: %w", err)
 	}
 	return filepath.Join(dir, "warpsdk"), nil
 }
+
+func defaultDataDir() (string, error) { return DefaultDataDir() }
 
 func checkBind(name string, ap *netip.AddrPort, allowRemote bool) error {
 	if ap == nil || allowRemote || ap.Addr().IsLoopback() {
@@ -205,6 +208,9 @@ func (c *Client) Start(ctx context.Context) error {
 		return err
 	}
 	c.startedAt.Store(time.Now().UnixNano())
+	if c.cfg.OnReady != nil {
+		c.cfg.OnReady()
+	}
 	go c.serveSOCKS()
 	if c.httpLn != nil {
 		go c.serveHTTP()
