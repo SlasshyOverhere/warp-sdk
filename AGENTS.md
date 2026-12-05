@@ -7,8 +7,10 @@ Canonical contributor guide for this repository. `CLAUDE.md` defers to this file
 `warp-sdk` (Go package `warp`) is a userspace Cloudflare WARP client. It
 registers a WARP account, runs WireGuard in-process over a gVisor netstack and
 exposes local SOCKS5 and HTTP proxies, so a host application can route traffic
-through WARP without a TUN device, cgo, admin rights or route table edits. It is
-an UNOFFICIAL SDK: not affiliated with, endorsed by or supported by Cloudflare.
+through WARP without a TUN device, cgo, admin rights or route table edits. The
+same tunnel is exposed by `cmd/warpd`, a language-agnostic sidecar daemon, with
+dependency-free SDK wrappers in `sdk/`. It is an UNOFFICIAL SDK: not affiliated
+with, endorsed by or supported by Cloudflare.
 "WARP" and "Cloudflare" are trademarks of Cloudflare, Inc.
 
 ## Layout
@@ -17,6 +19,13 @@ The Go package lives in `warp/` (import `github.com/SlasshyOverhere/warp-sdk/war
 the paths below are relative to it. Repository root holds `go.mod`, `go.sum`,
 `README.md`, `LICENSE`, `AGENTS.md` and `CLAUDE.md`.
 
+- `cmd/warpd/`: the sidecar daemon (`run`, `status`, `stop`, `env`,
+  `version`), its NDJSON control protocol, the `warpd.json` state file and the
+  ready line.
+- `sdk/node`, `sdk/python`, `sdk/rust`, `sdk/java`: thin wrappers that spawn
+  or attach to `warpd`; each has its own tests and README.
+- `docs/languages.md`: ready line, control protocol, daemon flags and a generic
+  integration recipe.
 - `api.go`: the WARP API client (`https://api.cloudflareclient.com/v0a1922`),
   the `CF-Client-Version` and user agent constants, `apiError`, and the TLS
   dialer that tries `crypto/tls` then retries with a Chrome uTLS fingerprint.
@@ -50,6 +59,15 @@ go test ./...
 
 `go test ./...` is fully offline: no network, no account, no tunnel. It must
 always pass, and a change is not done until it does.
+
+The language wrappers are offline too:
+
+```powershell
+Push-Location sdk/node; npm test; Pop-Location
+Push-Location sdk/python; python -m unittest discover -s tests -v; Pop-Location
+Push-Location sdk/rust; cargo test; Pop-Location
+Push-Location sdk/java; ./build.ps1; Pop-Location
+```
 
 Live suites talk to the real WARP API, register real accounts and need working
 internet. They must never run in CI.
@@ -94,6 +112,14 @@ Live environment variables:
   feature. Direct dials exist only for bootstrap: the WARP API client, endpoint
   resolution in `resolveEndpoint`, and the loopback UDP socket a SOCKS5 UDP
   association binds for its own client.
+- **`warpd` prints exactly one ready line first on stdout; everything else logs
+  to stderr.** SDKs block on that line before doing anything. Adding a control
+  command or response field means bumping `protocolVersion` and updating every
+  wrapper, not only the daemon.
+- **The control listener binds `127.0.0.1` and requires the 128-bit token.**
+  The token lives in `warpd.json` (0600, atomic rename) and is compared in
+  constant time. The proxies stay unauthenticated, so `-allow-remote` is the
+  only way to bind them off loopback.
 - **The proxies bind loopback unless `Config.AllowRemote` is set.** `checkBind`
   rejects a non-loopback address otherwise, because the proxies have no
   authentication. Do not weaken this check.
@@ -119,6 +145,8 @@ Live environment variables:
 - Prose in comments and docs uses plain punctuation. No em dashes.
 - Offline tests are table-driven and cover pure functions. Anything needing a
   socket or an account belongs in the live suites.
+- SDK wrappers stay dependency-free: Node built-ins, Python stdlib, Rust std and
+  the JDK. Their tests drive a fake daemon and never register an account.
 
 ## Extending
 

@@ -3,9 +3,11 @@
 [![Go Reference](https://pkg.go.dev/badge/github.com/SlasshyOverhere/warp-sdk/warp.svg)](https://pkg.go.dev/github.com/SlasshyOverhere/warp-sdk/warp)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A userspace Cloudflare WARP client for Go. Registers a WARP account, runs
-WireGuard in-process over a gVisor netstack, and exposes local SOCKS5 and HTTP
-proxies. No TUN device, no admin rights, no cgo, no route table edits.
+A userspace Cloudflare WARP client. The core is the Go package; thin SDKs for
+Node.js, Python, Rust and Java drive the same tunnel through a small daemon.
+Registers a WARP account, runs WireGuard in-process over a gVisor netstack, and
+exposes local SOCKS5 and HTTP proxies. No TUN device, no admin rights, no cgo,
+no route table edits.
 
 > **Unofficial.** Not affiliated with, endorsed by, or supported by Cloudflare,
 > Inc. "WARP" and "Cloudflare" are trademarks of Cloudflare, Inc., used here only
@@ -47,6 +49,30 @@ to also serve an HTTP proxy.
 `c.EgressIP(ctx)` returns the exit address. `c.Rotate(ctx)` moves to a different
 handshake-verified ingress and re-checks the exit, refusing addresses it already
 used unless `Config.EgressReuseWindow` allows it.
+
+## Other languages
+
+The Go package is the core. `cmd/warpd` wraps it as a language-agnostic sidecar:
+it brings up the tunnel, prints one JSON ready line on stdout and serves the
+tunnel through local SOCKS5 and HTTP proxies. First-party wrappers start and
+control it for you:
+
+| Language | Directory | Runtime |
+| --- | --- | --- |
+| Node.js | [`sdk/node`](sdk/node) | Node 18+ |
+| Python | [`sdk/python`](sdk/python) | Python 3.9+ |
+| Rust | [`sdk/rust`](sdk/rust) | Rust 1.70+ |
+| Java | [`sdk/java`](sdk/java) | Java 17+ |
+
+Install the daemon once:
+
+```sh
+go install github.com/SlasshyOverhere/warp-sdk/cmd/warpd@latest
+```
+
+Any other language can use `warpd` directly. See
+[docs/languages.md](docs/languages.md) for the ready line, the JSON control
+protocol and a generic recipe.
 
 ## Docs
 

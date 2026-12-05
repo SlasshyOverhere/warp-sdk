@@ -1,0 +1,17 @@
+[package]
+name = "warp-sdk"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.70"
+description = "Cloudflare WARP client for Rust, backed by the warpd sidecar"
+license = "MIT"
+repository = "https://github.com/SlasshyOverhere/warp-sdk"
+keywords = ["warp", "cloudflare", "wireguard", "proxy", "socks5"]
+categories = ["network-programming"]
+readme = "README.md"
+
+[lib]
+name = "warp_sdk"
+path = "src/lib.rs"
+
+[dependencies]
